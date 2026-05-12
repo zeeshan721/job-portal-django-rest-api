@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Edit Profile - HireHub{% endblock %}
+{% block content %}
+<div class="page-header"><div class="container"><h3 class="fw-bold mb-0"><i class="bi bi-person-gear me-2 text-primary"></i>Edit Profile</h3></div></div>
+<div class="container pb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <form method="post" enctype="multipart/form-data">{% csrf_token %}
+                <div class="card p-4 mb-4"><h6 class="fw-bold mb-3">Personal Information</h6>{{ user_form|crispy }}</div>
+                <div class="card p-4 mb-4"><h6 class="fw-bold mb-3">{% if user.is_seeker %}Professional Details{% else %}Company Details{% endif %}</h6>{{ profile_form|crispy }}</div>
+                <button type="submit" class="btn btn-primary me-2"><i class="bi bi-check-lg me-2"></i>Save Changes</button>
+                <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

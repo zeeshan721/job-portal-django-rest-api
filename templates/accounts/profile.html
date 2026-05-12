@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Profile - HireHub{% endblock %}
+{% block content %}
+<div class="page-header"><div class="container"><div class="d-flex justify-content-between align-items-center"><div class="d-flex gap-3 align-items-center">{% if user.profile_picture %}<img src="{{ user.profile_picture.url }}" class="rounded-circle" width="72" height="72" style="object-fit:cover;">{% else %}<div class="rounded-circle bg-primary d-flex align-items-center justify-content-center text-white fw-bold" style="width:72px;height:72px;font-size:1.8rem;">{{ user.username|first|upper }}</div>{% endif %}<div><h3 class="fw-bold mb-1">{{ user.get_full_name|default:user.username }}</h3><p class="text-muted mb-1">{{ user.email }}</p><span class="badge bg-primary bg-opacity-10 text-primary">{{ user.get_role_display }}</span></div></div><a href="{% url 'accounts:edit_profile' %}" class="btn btn-outline-primary"><i class="bi bi-pencil me-2"></i>Edit Profile</a></div></div></div>
+<div class="container pb-5">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card p-4">
+                <h6 class="fw-bold mb-3">Contact Info</h6>
+                <p class="mb-2"><i class="bi bi-envelope me-2 text-primary"></i>{{ user.email }}</p>
+                {% if user.phone %}<p class="mb-2"><i class="bi bi-phone me-2 text-primary"></i>{{ user.phone }}</p>{% endif %}
+                {% if user.location %}<p class="mb-2"><i class="bi bi-geo-alt me-2 text-primary"></i>{{ user.location }}</p>{% endif %}
+                {% if user.bio %}<hr><p class="text-muted small">{{ user.bio }}</p>{% endif %}
+            </div>
+        </div>
+        <div class="col-md-8">
+            {% if user.is_seeker and profile %}
+            <div class="card p-4 mb-4">
+                <h6 class="fw-bold mb-3">Seeker Profile</h6>
+                {% if profile.skills %}<div class="mb-3"><strong class="d-block mb-2">Skills</strong>{% for skill in profile.get_skills_list %}<span class="skill-tag">{{ skill }}</span>{% endfor %}</div>{% endif %}
+                {% if profile.education %}<p><i class="bi bi-mortarboard me-2 text-primary"></i><strong>Education:</strong> {{ profile.education }}</p>{% endif %}
+                {% if profile.experience_years %}<p><i class="bi bi-briefcase me-2 text-primary"></i><strong>Experience:</strong> {{ profile.experience_years }} years</p>{% endif %}
+                {% if profile.linkedin %}<p><i class="bi bi-linkedin me-2 text-primary"></i><a href="{{ profile.linkedin }}" target="_blank">LinkedIn Profile</a></p>{% endif %}
+                {% if profile.github %}<p><i class="bi bi-github me-2 text-primary"></i><a href="{{ profile.github }}" target="_blank">GitHub Profile</a></p>{% endif %}
+                {% if profile.resume %}<p><i class="bi bi-file-earmark-pdf me-2 text-danger"></i><a href="{{ profile.resume.url }}" target="_blank">Download Resume</a></p>{% endif %}
+            </div>
+            <div class="card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3"><h6 class="fw-bold mb-0">My Applications</h6><a href="{% url 'applications:my_applications' %}" class="btn btn-sm btn-outline-primary">View All</a></div>
+                <p class="text-muted">Check your application status and history.</p>
+            </div>
+            {% elif user.is_employer and profile %}
+            <div class="card p-4 mb-4">
+                <h6 class="fw-bold mb-3">Company Info</h6>
+                {% if profile.company_logo %}<img src="{{ profile.company_logo.url }}" height="60" class="mb-3 rounded">{% endif %}
+                <h5 class="fw-bold">{{ profile.company_name }}</h5>
+                {% if profile.industry %}<p class="text-muted">{{ profile.industry }} &bull; {% if profile.company_size %}{{ profile.company_size }} employees{% endif %}</p>{% endif %}
+                {% if profile.company_description %}<p>{{ profile.company_description }}</p>{% endif %}
+            </div>
+            <div class="card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3"><h6 class="fw-bold mb-0">Job Postings</h6><a href="{% url 'jobs:employer_dashboard' %}" class="btn btn-sm btn-outline-primary">View Dashboard</a></div>
+                <p class="text-muted">Manage your job postings and applications.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

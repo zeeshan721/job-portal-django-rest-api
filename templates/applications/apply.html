@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Apply - {{ job.title }}{% endblock %}
+{% block content %}
+<div class="page-header"><div class="container"><h3 class="fw-bold mb-1">Apply for: {{ job.title }}</h3><p class="text-muted mb-0">{{ job.get_company_name }} &bull; {{ job.location }}</p></div></div>
+<div class="container pb-5"><div class="row justify-content-center"><div class="col-lg-7">
+    <div class="card p-4 mb-4 border-start border-primary border-3">
+        <p class="mb-1 fw-semibold">📋 Before you apply, make sure you have:</p>
+        <ul class="text-muted mb-0 small"><li>Updated your resume/CV</li><li>Written a tailored cover letter</li><li>Read the job requirements carefully</li></ul>
+    </div>
+    <div class="card p-4">
+        <h6 class="fw-bold mb-3">Your Application</h6>
+        <form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form|crispy }}<button type="submit" class="btn btn-primary"><i class="bi bi-send me-2"></i>Submit Application</button><a href="{% url 'jobs:job_detail' job.pk %}" class="btn btn-outline-secondary ms-2">Cancel</a></form>
+    </div>
+</div></div></div>
+{% endblock %}

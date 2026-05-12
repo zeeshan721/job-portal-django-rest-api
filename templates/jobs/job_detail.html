@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}{{ job.title }} - HireHub{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div class="d-flex gap-3 align-items-center">
+                <div class="company-logo" style="width:64px;height:64px;font-size:2rem;">🏢</div>
+                <div>
+                    <h2 class="fw-bold mb-1">{{ job.title }}</h2>
+                    <p class="text-muted mb-2">{{ job.get_company_name }} &bull; <i class="bi bi-geo-alt"></i> {{ job.location }}</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge-job-type"><i class="bi bi-clock me-1"></i>{{ job.get_job_type_display }}</span>
+                        <span class="badge-job-type"><i class="bi bi-bar-chart me-1"></i>{{ job.get_experience_level_display }}</span>
+                        <span class="badge-job-type"><i class="bi bi-currency-dollar me-1"></i>{{ job.get_salary_display }}</span>
+                        {% if job.is_remote %}<span class="badge bg-success bg-opacity-10 text-success">Remote OK</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="text-end">
+                {% if user.is_authenticated and user.is_seeker %}
+                    {% if has_applied %}
+                    <button class="btn btn-success" disabled><i class="bi bi-check-circle me-2"></i>Already Applied</button>
+                    {% else %}
+                    <a href="{% url 'applications:apply_job' job.pk %}" class="btn btn-primary btn-lg"><i class="bi bi-send me-2"></i>Apply Now</a>
+                    {% endif %}
+                {% elif user.is_authenticated and user.is_employer and job.employer == user %}
+                <div class="d-flex gap-2">
+                    <a href="{% url 'jobs:job_update' job.pk %}" class="btn btn-outline-primary"><i class="bi bi-pencil me-1"></i>Edit</a>
+                    <a href="{% url 'applications:job_applications' job.pk %}" class="btn btn-primary"><i class="bi bi-people me-1"></i>{{ job.total_applications }} Apps</a>
+                </div>
+                {% elif not user.is_authenticated %}
+                <a href="{% url 'accounts:login' %}?next={% url 'applications:apply_job' job.pk %}" class="btn btn-primary btn-lg">Login to Apply</a>
+                {% endif %}
+                <div class="text-muted small mt-2"><i class="bi bi-eye me-1"></i>{{ job.views_count }} views &bull; Posted {{ job.created_at|timesince }} ago</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container pb-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Job Description</h5>
+                <p style="line-height:1.8; white-space: pre-wrap;">{{ job.description }}</p>
+            </div>
+            <div class="card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Requirements</h5>
+                <p style="line-height:1.8; white-space: pre-wrap;">{{ job.requirements }}</p>
+            </div>
+            {% if job.responsibilities %}
+            <div class="card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Responsibilities</h5>
+                <p style="line-height:1.8; white-space: pre-wrap;">{{ job.responsibilities }}</p>
+            </div>
+            {% endif %}
+            {% if job.get_skills_list %}
+            <div class="card p-4 mb-4">
+                <h5 class="fw-bold mb-3">Required Skills</h5>
+                {% for skill in job.get_skills_list %}
+                <span class="skill-tag">{{ skill }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        <div class="col-lg-4">
+            <div class="card p-4 mb-4">
+                <h6 class="fw-bold mb-3">Job Overview</h6>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><i class="bi bi-calendar3 me-2 text-primary"></i><strong>Posted:</strong> {{ job.created_at|date:"M d, Y" }}</li>
+                    {% if job.deadline %}<li class="mb-2"><i class="bi bi-calendar-x me-2 text-danger"></i><strong>Deadline:</strong> {{ job.deadline|date:"M d, Y" }}</li>{% endif %}
+                    <li class="mb-2"><i class="bi bi-geo-alt me-2 text-primary"></i><strong>Location:</strong> {{ job.location }}</li>
+                    <li class="mb-2"><i class="bi bi-briefcase me-2 text-primary"></i><strong>Type:</strong> {{ job.get_job_type_display }}</li>
+                    <li class="mb-2"><i class="bi bi-bar-chart me-2 text-primary"></i><strong>Level:</strong> {{ job.get_experience_level_display }}</li>
+                    <li class="mb-2"><i class="bi bi-cash me-2 text-primary"></i><strong>Salary:</strong> {{ job.get_salary_display }}</li>
+                    <li class="mb-2"><i class="bi bi-people me-2 text-primary"></i><strong>Applications:</strong> {{ job.total_applications }}</li>
+                </ul>
+            </div>
+            {% if related_jobs %}
+            <div class="card p-4">
+                <h6 class="fw-bold mb-3">Similar Jobs</h6>
+                {% for rjob in related_jobs %}
+                <a href="{% url 'jobs:job_detail' rjob.pk %}" class="d-block text-decoration-none mb-3 pb-3 border-bottom">
+                    <div class="fw-semibold" style="font-size: 0.9rem;">{{ rjob.title }}</div>
+                    <div class="text-muted" style="font-size: 0.8rem;">{{ rjob.get_company_name }} &bull; {{ rjob.location }}</div>
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

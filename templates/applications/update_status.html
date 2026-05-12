@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Update Application Status - HireHub{% endblock %}
+{% block content %}
+<div class="container py-5"><div class="row justify-content-center"><div class="col-md-6">
+    <div class="card p-4">
+        <h5 class="fw-bold mb-1">Update Application Status</h5>
+        <p class="text-muted mb-3">{{ application.applicant.username }} → {{ application.job.title }}</p>
+        <form method="post">{% csrf_token %}{{ form|crispy }}<button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-2"></i>Update Status</button><a href="{% url 'applications:job_applications' application.job.pk %}" class="btn btn-outline-secondary ms-2">Cancel</a></form>
+    </div>
+</div></div></div>
+{% endblock %}
